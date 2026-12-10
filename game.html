@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Збери квіти сакури</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffe4ef;
+      color: #4a0e2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border: 2px solid #f472b6;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    h1 {
+      color: #9d174d;
+      margin-bottom: 6px;
+    }
+    .panel {
+      display: flex;
+      justify-content: space-around;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 14px 0;
+      font-weight: bold;
+    }
+    #arena {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: #fff5f9;
+      border: 2px dashed #ec4899;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    #target {
+      position: absolute;
+      font-size: 2.6rem;
+      cursor: pointer;
+      user-select: none;
+      display: none;
+    }
+    #message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.15rem;
+      color: #831843;
+      width: 85%;
+    }
+    button {
+      background: #db2777;
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #9d174d;
+    }
+    button:disabled {
+      background: #f9a8d4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1>Збери квіти сакури</h1>
+    <p>Клікай по квітках якомога швидше за 15 секунд!</p>
+
+    <div class="panel">
+      <div>Бали: <span id="points">0</span></div>
+      <div>Секунд: <span id="seconds">15</span></div>
+      <div>Найкращий: <span id="record">0</span></div>
+    </div>
+
+    <div id="arena">
+      <div id="message">Натисни «Старт», щоб почати раунд</div>
+      <div id="target">🌸</div>
+    </div>
+
+    <button id="startGameBtn">Старт</button>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const pointsEl = document.getElementById('points');
+    const secondsEl = document.getElementById('seconds');
+    const recordEl = document.getElementById('record');
+    const messageEl = document.getElementById('message');
+    const startGameBtn = document.getElementById('startGameBtn');
+
+    let points = 0;
+    let seconds = 15;
+    let record = 0;
+    let countdown = null;
+    let relocator = null;
+    let running = false;
+
+    function placeTarget() {
+      const x = Math.floor(Math.random() * Math.max(10, arena.clientWidth - 55));
+      const y = Math.floor(Math.random() * Math.max(10, arena.clientHeight - 55));
+      target.style.left = x + 'px';
+      target.style.top = y + 'px';
+    }
+
+    function endRound() {
+      running = false;
+      clearInterval(countdown);
+      clearInterval(relocator);
+      target.style.display = 'none';
+      if (points > record) {
+        record = points;
+        recordEl.textContent = record;
+      }
+      messageEl.textContent = 'Раунд завершено! Твій результат: ' + points;
+      messageEl.style.display = 'block';
+      startGameBtn.disabled = false;
+      startGameBtn.textContent = 'Ще раз';
+    }
+
+    startGameBtn.addEventListener('click', () => {
+      points = 0;
+      seconds = 15;
+      running = true;
+      pointsEl.textContent = points;
+      secondsEl.textContent = seconds;
+      messageEl.style.display = 'none';
+      target.style.display = 'block';
+      startGameBtn.disabled = true;
+
+      placeTarget();
+      relocator = setInterval(placeTarget, 900);
+      countdown = setInterval(() => {
+        seconds--;
+        secondsEl.textContent = seconds;
+        if (seconds <= 0) {
+          endRound();
+        }
+      }, 1000);
+    });
+
+    target.addEventListener('click', () => {
+      if (!running) return;
+      points++;
+      pointsEl.textContent = points;
+      placeTarget();
+    });
+  </script>
+</body>
+</html>
